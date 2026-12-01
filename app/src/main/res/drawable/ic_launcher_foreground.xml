@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- 盾牌轮廓 -->
+    <path
+        android:strokeColor="#5EE6B5"
+        android:strokeWidth="5"
+        android:fillColor="#00000000"
+        android:pathData="M54,26 L78,36 L78,56 C78,70 68,80 54,84 C40,80 30,70 30,56 L30,36 Z" />
+    <!-- 锁体 -->
+    <path
+        android:fillColor="#5EE6B5"
+        android:pathData="M44,54 h20 a4,4 0 0 1 4,4 v14 a4,4 0 0 1 -4,4 h-20 a4,4 0 0 1 -4,-4 v-14 a4,4 0 0 1 4,-4 z" />
+    <!-- 锁梁 -->
+    <path
+        android:strokeColor="#5EE6B5"
+        android:strokeWidth="5"
+        android:fillColor="#00000000"
+        android:pathData="M47,54 v-6 a7,7 0 0 1 14,0 v6" />
+    <!-- 钥匙孔 -->
+    <path
+        android:fillColor="#0E1116"
+        android:pathData="M54,60 a3,3 0 1 1 -0.1,0 z M53,64 h2 v6 h-2 z" />
+</vector>
