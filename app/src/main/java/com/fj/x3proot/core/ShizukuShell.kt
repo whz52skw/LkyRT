@@ -1,4 +1,4 @@
-package com.fj.x3proot.core
+package com.fj.lkyrt.core
 
 import android.content.pm.PackageManager
 import android.os.Handler

@@ -1,4 +1,4 @@
-package com.fj.x3proot.ui
+package com.fj.lkyrt.ui
 
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.clickable
@@ -28,8 +28,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.fj.x3proot.core.HistoryStore
-import com.fj.x3proot.core.RunRecord
+import com.fj.lkyrt.core.HistoryStore
+import com.fj.lkyrt.core.RunRecord
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 import java.text.SimpleDateFormat

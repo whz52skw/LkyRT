@@ -1,4 +1,4 @@
-package com.fj.x3proot.core
+package com.fj.lkyrt.core
 
 import android.content.Context
 import android.util.Log
@@ -40,7 +40,7 @@ object LogBus {
     /** 启动时调用：把上次（哪怕是被内核崩溃带走那次）的日志尾巴读回来 */
     fun init(ctx: Context) {
         if (file != null) return
-        val f = File(ctx.filesDir, "x3p.log")
+        val f = File(ctx.filesDir, "lkyrt.log")
         file = f
         try {
             if (f.exists() && f.length() > 0) {
@@ -69,7 +69,7 @@ object LogBus {
 
     fun log(msg: String, level: LogLevel = LogLevel.DEBUG) {
         try {
-            Log.d("x3proot", "[" + level.name + "] " + msg)
+            Log.d("lkyrt", "[" + level.name + "] " + msg)
         } catch (_: Throwable) {
         }
         if (!verbose && level == LogLevel.DEBUG) return

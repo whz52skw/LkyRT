@@ -1,7 +1,7 @@
-package com.fj.x3proot.ui
+package com.fj.lkyrt.ui
 
-import com.fj.x3proot.core.RootState
-import com.fj.x3proot.core.Apps
+import com.fj.lkyrt.core.RootState
+import com.fj.lkyrt.core.Apps
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,21 +28,21 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
-import com.fj.x3proot.core.ApkGate
-import com.fj.x3proot.core.AppState
-import com.fj.x3proot.core.Bundled
-import com.fj.x3proot.core.Channels
-import com.fj.x3proot.core.Cleaner
-import com.fj.x3proot.core.Device
-import com.fj.x3proot.core.HistoryStore
-import com.fj.x3proot.core.LogBus
-import com.fj.x3proot.core.NovaInstaller
-import com.fj.x3proot.core.NovaState
-import com.fj.x3proot.core.Progress
-import com.fj.x3proot.core.Runner
-import com.fj.x3proot.core.ShizukuShell
-import com.fj.x3proot.core.Stage
-import com.fj.x3proot.core.StellarShell
+import com.fj.lkyrt.core.ApkGate
+import com.fj.lkyrt.core.AppState
+import com.fj.lkyrt.core.Bundled
+import com.fj.lkyrt.core.Channels
+import com.fj.lkyrt.core.Cleaner
+import com.fj.lkyrt.core.Device
+import com.fj.lkyrt.core.HistoryStore
+import com.fj.lkyrt.core.LogBus
+import com.fj.lkyrt.core.NovaInstaller
+import com.fj.lkyrt.core.NovaState
+import com.fj.lkyrt.core.Progress
+import com.fj.lkyrt.core.Runner
+import com.fj.lkyrt.core.ShizukuShell
+import com.fj.lkyrt.core.Stage
+import com.fj.lkyrt.core.StellarShell
 
 private fun toast(ctx: android.content.Context, s: String, long: Boolean = false) {
     // 可能从后台线程调用，Toast 必须在有 Looper 的线程上
@@ -300,8 +300,8 @@ fun HomePage(goLog: () -> Unit = {}) {
             body = "将删除以下内容：\n\n" +
                 "/data/local/tmp/shark_g7dd0640b94c9\n" +
                 "/data/local/tmp/shark_run.log\n" +
-                "/data/local/tmp/.x3p_mgr_ksud\n" +
-                "/data/local/tmp/.x3p_* （全部临时文件）\n" +
+                "/data/local/tmp/.lkyrt_mgr_ksud\n" +
+                "/data/local/tmp/.lkyrt_* （全部临时文件）\n" +
                 "/data/local/tmp/ko.bin\n" +
                 "/sys/kernel/tracing/instances/rd\n\n" +
                 "不会删除任何用户数据，不会写入任何分区。",

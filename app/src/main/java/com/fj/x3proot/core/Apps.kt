@@ -1,4 +1,4 @@
-package com.fj.x3proot.core
+package com.fj.lkyrt.core
 
 import android.app.ActivityOptions
 import android.content.Context
@@ -34,22 +34,22 @@ object Apps {
             val nm = ctx.getSystemService(android.content.Context.NOTIFICATION_SERVICE)
                     as android.app.NotificationManager
             if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                if (nm.getNotificationChannel("x3p_nav") == null) {
+                if (nm.getNotificationChannel("lkyrt_nav") == null) {
                     nm.createNotificationChannel(
                         android.app.NotificationChannel(
-                            "x3p_nav", "返回提示", android.app.NotificationManager.IMPORTANCE_DEFAULT
+                            "lkyrt_nav", "返回提示", android.app.NotificationManager.IMPORTANCE_DEFAULT
                         )
                     )
                 }
             }
-            val back = android.content.Intent(ctx, Class.forName("com.fj.x3proot.MainActivity")).apply {
+            val back = android.content.Intent(ctx, Class.forName("com.fj.lkyrt.MainActivity")).apply {
                 addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK or android.content.Intent.FLAG_ACTIVITY_CLEAR_TOP)
             }
             val pi = android.app.PendingIntent.getActivity(
                 ctx, 0, back,
                 android.app.PendingIntent.FLAG_IMMUTABLE or android.app.PendingIntent.FLAG_UPDATE_CURRENT
             )
-            val n = androidx.core.app.NotificationCompat.Builder(ctx, "x3p_nav")
+            val n = androidx.core.app.NotificationCompat.Builder(ctx, "lkyrt_nav")
                 .setContentTitle("回到 LkyRT")
                 .setContentText("点这里继续（刚才打开的是外部 App）")
                 .setSmallIcon(android.R.drawable.stat_notify_more)

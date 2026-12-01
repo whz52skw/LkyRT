@@ -1,4 +1,4 @@
-package com.fj.x3proot.ui
+package com.fj.lkyrt.ui
 
 import android.app.ActivityOptions
 import android.content.Context

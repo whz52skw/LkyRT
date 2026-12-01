@@ -1,16 +1,16 @@
-package com.fj.x3proot
+package com.fj.lkyrt
 
 import android.os.Bundle
-import com.fj.x3proot.core.AppCtx
-import com.fj.x3proot.core.HistoryStore
-import com.fj.x3proot.core.LogBus
-import com.fj.x3proot.core.RunRecord
+import com.fj.lkyrt.core.AppCtx
+import com.fj.lkyrt.core.HistoryStore
+import com.fj.lkyrt.core.LogBus
+import com.fj.lkyrt.core.RunRecord
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.runtime.remember
 import top.yukonga.miuix.kmp.theme.MiuixTheme
 import top.yukonga.miuix.kmp.theme.ThemeController
-import com.fj.x3proot.ui.AppRoot
+import com.fj.lkyrt.ui.AppRoot
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

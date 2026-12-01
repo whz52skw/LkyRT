@@ -1,4 +1,4 @@
-package com.fj.x3proot.core
+package com.fj.lkyrt.core
 
 /**
  * 判断当前是否已提权。

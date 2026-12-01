@@ -1,4 +1,4 @@
-package com.fj.x3proot.core
+package com.fj.lkyrt.core
 
 import java.io.File
 
@@ -9,7 +9,7 @@ object Device {
     const val KMI = "android16-6.12"
     const val TMP = "/data/local/tmp"
     const val ENGINE_PATH = "$TMP/$ENGINE_NAME"
-    const val KSUD_PATH = "$TMP/.x3p_mgr_ksud"
+    const val KSUD_PATH = "$TMP/.lkyrt_mgr_ksud"
     const val RUN_LOG = "$TMP/shark_run.log"
     const val MODEL = "vivo X300 / PD2509"
 

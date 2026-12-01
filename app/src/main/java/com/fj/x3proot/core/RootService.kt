@@ -1,4 +1,4 @@
-package com.fj.x3proot.core
+package com.fj.lkyrt.core
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -66,7 +66,7 @@ class RootService : Service() {
     }
 
     companion object {
-        private const val CHANNEL_ID = "x3p_run"
+        private const val CHANNEL_ID = "lkyrt_run"
         private const val NOTI_ID = 39201
 
         @Volatile

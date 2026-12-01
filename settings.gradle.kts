@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "x3proot"
+rootProject.name = "LkyRT"
 include(":app")

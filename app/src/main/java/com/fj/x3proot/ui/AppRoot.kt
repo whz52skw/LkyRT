@@ -1,4 +1,4 @@
-package com.fj.x3proot.ui
+package com.fj.lkyrt.ui
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -34,11 +34,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
-import com.fj.x3proot.core.ApkGate
-import com.fj.x3proot.core.Bundled
-import com.fj.x3proot.core.AppState
-import com.fj.x3proot.core.LogBus
-import com.fj.x3proot.R
+import com.fj.lkyrt.core.ApkGate
+import com.fj.lkyrt.core.Bundled
+import com.fj.lkyrt.core.AppState
+import com.fj.lkyrt.core.LogBus
+import com.fj.lkyrt.R
 import top.yukonga.miuix.kmp.basic.Scaffold
 import top.yukonga.miuix.kmp.basic.Text
 

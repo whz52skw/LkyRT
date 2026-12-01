@@ -1,10 +1,10 @@
-package com.fj.x3proot.core
+package com.fj.lkyrt.core
 
 import android.content.Context
 
 object Channels {
 
-    private const val SP = "x3p_store"
+    private const val SP = "lkyrt_store"
     private const val KEY = "channel_pref"
 
     /** 用户选的通道："" 未选 / "shizuku" / "stellar" */

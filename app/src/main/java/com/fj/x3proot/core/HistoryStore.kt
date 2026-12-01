@@ -1,4 +1,4 @@
-package com.fj.x3proot.core
+package com.fj.lkyrt.core
 
 import android.content.Context
 import org.json.JSONArray
@@ -12,7 +12,7 @@ data class RunRecord(
 )
 
 object HistoryStore {
-    private const val PREF = "x3p_store"
+    private const val PREF = "lkyrt_store"
     private const val KEY = "history"
     private const val MAX = 50
 

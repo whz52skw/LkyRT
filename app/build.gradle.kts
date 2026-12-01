@@ -4,12 +4,12 @@ plugins {
 }
 
 android {
-    namespace = "com.fj.x3proot"
+    namespace = "com.fj.lkyrt"
     compileSdk = 37
     compileSdkMinor = 2
 
     defaultConfig {
-        applicationId = "com.fj.x3proot"
+        applicationId = "com.fj.lkyrt"
         minSdk = 33
         targetSdk = 37
         versionCode = 1

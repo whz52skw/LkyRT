@@ -1,4 +1,4 @@
-package com.fj.x3proot.ui
+package com.fj.lkyrt.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -33,8 +33,8 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.fj.x3proot.core.LogBus
-import com.fj.x3proot.core.LogLevel
+import com.fj.lkyrt.core.LogBus
+import com.fj.lkyrt.core.LogLevel
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.TextButton
 

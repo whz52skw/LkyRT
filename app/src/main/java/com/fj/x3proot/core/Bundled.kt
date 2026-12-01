@@ -1,4 +1,4 @@
-package com.fj.x3proot.core
+package com.fj.lkyrt.core
 
 import android.content.ContentValues
 import android.content.Context
@@ -50,7 +50,7 @@ object ApkGate {
         ctx.packageManager.getPackageInfo(pkg, 0)
         true
     } catch (t: Throwable) {
-        android.util.Log.d("x3proot", "getPackageInfo($pkg) 失败: " + t)
+        android.util.Log.d("lkyrt", "getPackageInfo($pkg) 失败: " + t)
         false
     }
 

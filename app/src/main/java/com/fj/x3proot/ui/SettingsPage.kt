@@ -1,6 +1,6 @@
-package com.fj.x3proot.ui
+package com.fj.lkyrt.ui
 
-import com.fj.x3proot.core.SuShell
+import com.fj.lkyrt.core.SuShell
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -27,12 +27,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import top.yukonga.miuix.kmp.basic.Text
 import top.yukonga.miuix.kmp.basic.Switch
-import com.fj.x3proot.core.Channels
-import com.fj.x3proot.core.Cleaner
-import com.fj.x3proot.core.HistoryStore
-import com.fj.x3proot.core.LogBus
-import com.fj.x3proot.core.ShizukuShell
-import com.fj.x3proot.core.StellarShell
+import com.fj.lkyrt.core.Channels
+import com.fj.lkyrt.core.Cleaner
+import com.fj.lkyrt.core.HistoryStore
+import com.fj.lkyrt.core.LogBus
+import com.fj.lkyrt.core.ShizukuShell
+import com.fj.lkyrt.core.StellarShell
 
 @Composable
 fun SettingsPage() {
@@ -153,8 +153,8 @@ fun SettingsPage() {
             body = "将删除以下内容：\n\n" +
                 "/data/local/tmp/shark_g7dd0640b94c9\n" +
                 "/data/local/tmp/shark_run.log\n" +
-                "/data/local/tmp/.x3p_mgr_ksud\n" +
-                "/data/local/tmp/.x3p_* （全部临时文件）\n" +
+                "/data/local/tmp/.lkyrt_mgr_ksud\n" +
+                "/data/local/tmp/.lkyrt_* （全部临时文件）\n" +
                 "/data/local/tmp/ko.bin\n" +
                 "/sys/kernel/tracing/instances/rd\n\n" +
                 "不会删除任何用户数据，不会写入任何分区。",
