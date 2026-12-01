@@ -104,13 +104,28 @@ object Runner {
         //    补齐之后 sucompat 的凭据逃逸是完整的，/data/adb 保持出厂 0700 也能用。
         //    注意：脚本里绝不能跑 post-fs-data / services，它们会 fork 常驻进程
         //    占住管道，让 ksud debug su 永远不返回（曾在这里超时 120 秒）。
-        say("[su] 用 ksud 向内核驱动借权，跑 late-load 补齐初始化")
+        // ③ 让 ksud 向内核驱动借一次 root，把 userspace 侧补齐。
+        //    ⚠ 实测结论（2026-12-02，本机反复验证）：
+        //    99491 是裸 finit_module 加载 → 模块处于 late-load 模式 →
+        //    KernelSU 不会建 /system/bin/su 的挂载（mountinfo 里 0 条），
+        //    于是 sucompat 只能走"把 execve("/system/bin/su") 改写成 /data/adb/ksud"这条路；
+        //    而 /data/adb 出厂是 0700 root:root，普通进程（shell / MT）连 traverse 都不行，
+        //    内核在路径解析阶段直接返回 EACCES —— 这就是 "su: can't execute: Permission denied"。
+        //    ksud late-load 也补不上（它在模块已加载时只跑 install，不会重做挂载初始化）。
+        //    A/B 实测：700 必失败、711 立刻成功（uid=0 context=u:r:ksu:s0）。
+        //    所以 711 是这条链的必需品，不是权宜计：只给 traverse，不给列目录。
+        say("[su] 借驱动拿 root，把 ksud 补齐并放开 /data/adb 的 traverse")
         val script = Device.TMP + "/.lkyrt_install.sh"
         val body = "#!/system/bin/sh\n" +
             "K=" + Device.KSUD_PATH + "\n" +
-            "echo '--- A: late-load 补齐 ---'\n" +
-            "timeout 45 \$K late-load --kmi " + Device.KMI +
-            " --allow-shell --package-name " + Device.NOVA_PKG + " 2>&1 | tail -8\n" +
+            // 只放开目录的 x（穿过），仍然不允许列目录
+            "chmod 711 /data/adb 2>/dev/null\n" +
+            // sucompat 的改写目标是 /data/adb/ksud 这个文件，必须可执行
+            "chmod 755 /data/adb/ksud 2>/dev/null\n" +
+            // 把不需要世界访问的子目录全部收紧，把 711 的暴露面降到最小
+            "for d in modules lspd adbroot magisk ksu/bin; do chmod 700 /data/adb/\$d 2>/dev/null; done\n" +
+            "echo '--- A: 补齐 ---'\n" +
+            "if [ ! -x /data/adb/ksud ]; then timeout 40 \$K install 2>&1 | tail -3; fi\n" +
             "echo '--- B: 复查 ---'\n" +
             "ls -ld /data/adb 2>&1\n" +
             "ls -l /data/adb/ksud 2>&1\n" +
@@ -120,49 +135,18 @@ object Runner {
         Pusher.push(ch, script, body.toByteArray(), 8000)
         ch.exec("chmod 755 " + script, 15)
         val r = ch.exec(
-            // -g（--global-mnt）切到全局挂载命名空间，让 install 写出的东西
-            // 对所有进程可见。
             "printf 'sh " + script + "\\n' | " + Device.KSUD_PATH + " debug su -g 2>&1 | tail -25", 120
         )
         r.out.lineSequence().filter { it.isNotBlank() }.forEach {
             LogBus.debug("[su] " + it.trim().take(180))
         }
-        Thread.sleep(2000)
-        if (suUsable(ch)) {
-            LogBus.debug("[su] su 可用 ✓（late-load 补齐成功，/data/adb 保持出厂权限）")
-            return true
-        }
-
-        // ④ 兜底：late-load 没补齐时，才动 /data/adb 的权限。
-        //    sucompat 把 execve("/system/bin/su") 改写成 "/data/adb/ksud"，
-        //    而 /data/adb 出厂是 0700 root:root，普通进程连 traverse 都不行，
-        //    内核在 path lookup 阶段就返回 EACCES（表现是 "can't execute: Permission denied"）。
-        //    真机 A/B 实测：700 必失败、711 立刻成功。
-        //    711 = 只给 traverse，不给列目录；子项仍是 0700/0755，暴露面只有目录名。
-        //    —— 这是权宜计，正常情况下走不到这里。
-        LogBus.err("[su] late-load 没补齐，回退到放宽 /data/adb（711，只给 traverse）")
-        val fb = Device.TMP + "/.lkyrt_install_fb.sh"
-        val body2 = "#!/system/bin/sh\n" +
-            "K=" + Device.KSUD_PATH + "\n" +
-            "chmod 711 /data/adb 2>/dev/null\n" +
-            "chmod 755 /data/adb/ksud 2>/dev/null\n" +
-            "if [ ! -x /data/adb/ksud ]; then timeout 40 \$K install 2>&1 | tail -3; fi\n" +
-            "echo LKYRT_FALLBACK_DONE\n"
-        Pusher.push(ch, fb, body2.toByteArray(), 8000)
-        ch.exec("chmod 755 " + fb, 15)
-        val r2 = ch.exec(
-            "printf 'sh " + fb + "\\n' | " + Device.KSUD_PATH + " debug su -g 2>&1 | tail -10", 120
-        )
-        r2.out.lineSequence().filter { it.isNotBlank() }.forEach {
-            LogBus.debug("[su] " + it.trim().take(180))
-        }
         Thread.sleep(1500)
         if (suUsable(ch)) {
-            LogBus.debug("[su] su 可用 ✓（兜底路径）")
+            LogBus.ok("[su] su 可用 ✓（/data/adb 只放开 traverse，子目录已收紧）")
             return true
         }
 
-        // ⑤ 还不行就打印现场，方便判断是"幽灵文件"还是"根本没装"
+        // ④ 还不行就打印现场，方便判断是哪一环
         val diag = ch.exec(
             "ls -l /system/bin/su 2>&1; echo ---; od -An -tx1 -N4 /system/bin/su 2>&1; echo ---; " +
                 "ls -l /data/adb/ksu/bin/su 2>&1; echo ---; " +
@@ -171,7 +155,6 @@ object Runner {
         LogBus.err("[su] su 仍不可用，现场: " + diag.out.trim().replace("\n", " | ").take(240))
         return false
     }
-
     /** su 是不是真的能用 —— 必须真跑出一条 uid=0，文件存在不算 */
     private fun suUsable(ch: ShellChannel): Boolean =
         ch.exec("su -c id 2>&1", 20).out.contains("uid=0")
