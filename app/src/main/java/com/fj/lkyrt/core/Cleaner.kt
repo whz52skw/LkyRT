@@ -6,6 +6,10 @@ object Cleaner {
         val script = """
             rm -f ${Device.ENGINE_PATH} 2>/dev/null
             rm -f ${Device.RUN_LOG} 2>/dev/null
+            rm -f ${Chain99491.BIN_PATH} 2>/dev/null
+            rm -f ${Chain99491.RUN_LOG} 2>/dev/null
+            rm -f ${Chain99491.KO_PATH} 2>/dev/null
+            rm -f ${Chain99491.KSUD_STAGE} 2>/dev/null
             rm -f ${Device.KSUD_PATH} 2>/dev/null
             rm -f /data/local/tmp/.lkyrt_* 2>/dev/null
             rm -f /data/local/tmp/.w61258-* 2>/dev/null

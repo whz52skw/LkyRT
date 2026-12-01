@@ -1,12 +1,32 @@
 # LkyRT · vivo X300 一键临时 Root
 
+> **2026-12-02 更新：现在已经内置两条漏洞链，默认先跑更快的 99491。**
+> 详单见下面「两条链」一节，以及 `docs/08`–`docs/10` 三篇关于 99491 的记录。
+
 一个给 **vivo X300（PD2509 / V2509A，内核 6.12.58）** 用的一键提权 App。
-点一下按钮，走完 `CVE-2026-98260` 的内核漏洞链，拿到 **临时 root**，并把 KernelSU 管理器（SukiSU Nova）拉到可用状态。
+点一下按钮，走完内核漏洞链，拿到 **临时 root**，并把 KernelSU 管理器（SukiSU Nova）拉到可用状态。
 
 > **直接下载已编译的 APK**：[Releases · v1.0.0](https://github.com/whz52skw/LkyRT/releases/latest)
 
 > 不需要解锁 Bootloader，不改分区，不刷机，不装 Magisk 模块。
 > 代价是：**root 只活到下次重启**，而且这是内存里的提权，重启就没。
+
+---
+
+## 两条链
+
+| 链路 | 耗时 | 特点 |
+|---|---|---|
+| **99491 · 主链**（默认） | 8–20 秒 | wacom HID 兄弟设备 UAF；模块加载后由 App 用 `ksud late-load` 补齐 userspace，`su` / MT 管理器都可用 |
+| **98260 · 备用** | 30–90 秒 | 定时器 UAF；模块走 KernelSU 正规加载；偶发内核崩溃，崩了要重启再等 90 秒 |
+
+自动模式会先跑 99491，不成再退 98260。
+
+### root 之后要不要重启
+
+**不要硬重启**（会丢 root）。想让 Zygisk / LSPosed 模块生效，点 App 里的
+**「软重启激活模块」**：它只重启框架（zygote / system_server），内核模块不受影响，
+root 还在，模块随 zygote 重新加载 —— 这是临时 root 下唯一能同时要 root 和 Zygisk 的做法。
 
 ---
 
