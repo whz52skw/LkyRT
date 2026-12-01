@@ -194,18 +194,18 @@ fun HomePage(goLog: () -> Unit = {}) {
                         chainPref = ChainPref.AUTO
                         ChainPref.set(ctx, ChainPref.AUTO)
                     }
-                    ChainChip("稳链 99491", chainPref == ChainKind.W61.id, Modifier.weight(1f)) {
+                    ChainChip("99491 · 主链", chainPref == ChainKind.W61.id, Modifier.weight(1f)) {
                         chainPref = ChainKind.W61.id
                         ChainPref.set(ctx, ChainKind.W61.id)
                     }
-                    ChainChip("快链 98260", chainPref == ChainKind.T98260.id, Modifier.weight(1f)) {
+                    ChainChip("98260 · 备用", chainPref == ChainKind.T98260.id, Modifier.weight(1f)) {
                         chainPref = ChainKind.T98260.id
                         ChainPref.set(ctx, ChainKind.T98260.id)
                     }
                 }
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    if (chainPref == ChainPref.AUTO) "先稳链、再快链，前一条不成自动换下一条"
+                    if (chainPref == ChainPref.AUTO) "先跑 99491（8-20 秒），不成自动换 98260（30-90 秒）"
                     else if (chainPref == ChainKind.W61.id) ChainKind.W61.note
                     else ChainKind.T98260.note,
                     fontSize = 11.sp, color = T.sub
@@ -403,7 +403,7 @@ fun HomePage(goLog: () -> Unit = {}) {
                 Text("说明", fontSize = 15.sp)
                 Spacer(Modifier.height(8.dp))
                 Text("· 只支持 vivo X300（内核 6.12.58-g7dd0640b94c9）", fontSize = 12.sp, color = T.sub)
-                Text("· 两条漏洞链：CVE-2026-99491（稳）/ CVE-2026-98260（快）", fontSize = 12.sp, color = T.sub)
+                Text("· 两条漏洞链：CVE-2026-99491（主，8-20 秒）/ CVE-2026-98260（备，30-90 秒）", fontSize = 12.sp, color = T.sub)
                 Text("· 管理器只用 SukiSU Nova，su 由 ksud install 落地", fontSize = 12.sp, color = T.sub)
                 Text("· 临时 root：重启后失效，不写入任何分区", fontSize = 12.sp, color = T.sub)
                 Text("· 开机 90 秒内不执行；崩了就是重启，不是砖", fontSize = 12.sp, color = T.sub)
