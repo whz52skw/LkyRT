@@ -128,7 +128,7 @@ root 还在，模块随 zygote 重新加载 —— 这是临时 root 下唯一�
 
 ## 本次构建
 
-- 版本：**v1.1.0**（双链 + 软重启激活模块）
-- APK：`release/LkyRT-1.1.0-debug.apk`，55,881,790 字节
-- SHA-256：`8F6F3CBE25712C3CA0819689577DA05A63E2FECF0D530A2222EE1AE95D0562AC`
+- 版本：**v1.1.0**（versionCode 2 / versionName 1.1.0，双链 + 软重启激活模块）
+- APK：`release/LkyRT-1.1.0-debug.apk`，55,204,198 字节
+- SHA-256：`1025459EA41D91DD4E96EE03A2DA38514B2CA1C246D7A7EF89FC0C25DA692763`
 - 该 APK 与 Release 页附件、真机安装包**三处 sha256 完全一致**，可自行 `sha256sum` 校对。
