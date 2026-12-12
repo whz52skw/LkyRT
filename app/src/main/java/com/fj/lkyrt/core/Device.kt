@@ -3,7 +3,7 @@ package com.fj.lkyrt.core
 import java.io.File
 
 object Device {
-    const val EXPECT_KERNEL = "6.12.58-android16-6-g7dd0640b94c9"
+    /** 引擎文件名（98260 那条链用的，只是文件名，不代表内核要求） */
     const val ENGINE_NAME = "shark_g7dd0640b94c9"
     const val NOVA_PKG = "com.sukisu.nova"
     const val KMI = "android16-6.12"
@@ -12,6 +12,13 @@ object Device {
     const val KSUD_PATH = "$TMP/.lkyrt_mgr_ksud"
     const val RUN_LOG = "$TMP/shark_run.log"
     const val MODEL = "vivo X300 / PD2509"
+
+    /** 当前内核的识别结果（一次进程内只读一次，换内核要重启 App） */
+    @Volatile
+    private var cached: KernelCompat.Profile? = null
+
+    fun profile(): KernelCompat.Profile =
+        cached ?: KernelCompat.detect().also { cached = it }
 
     /** App 身份读 /proc/version 会被拦，优先用 uname -r */
     fun kernelVersion(): String {
@@ -31,7 +38,8 @@ object Device {
         return System.getProperty("os.version") ?: ""
     }
 
-    fun kernelMatches(): Boolean = kernelVersion().contains(EXPECT_KERNEL)
+    /** 老接口保留：判断当前内核是否在已知表里 */
+    fun kernelSupported(): Boolean = profile().supported
 
     fun sysVersion(): String {
         val rel = android.os.Build.VERSION.RELEASE ?: "?"

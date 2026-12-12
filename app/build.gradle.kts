@@ -12,8 +12,8 @@ android {
         applicationId = "com.fj.lkyrt"
         minSdk = 33
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 8
+        versionName = "1.6.0"
     }
 
     buildTypes {

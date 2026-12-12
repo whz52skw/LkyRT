@@ -16,10 +16,20 @@ enum class Stage(val text: String) {
 
 data class Progress(val stage: Stage, val detail: String)
 
-/** 两条漏洞链 */
-enum class ChainKind(val id: String, val label: String, val note: String) {
-    T98260("c98260", "98260 · 备用", "定时器 UAF，30–90 秒；偶发内核崩溃，崩了要重启再等 90 秒"),
-    W61("c99491", "99491 · 主链", "wacom UAF，8–20 秒；加载后用 ksud 补齐初始化，su 与 MT 都可用");
+/** 漏洞链 */
+enum class ChainKind(
+    val id: String,
+    val label: String,
+    val note: String
+) {
+    W61(
+        "c99491", "99491 · 主链",
+        "wacom UAF，8–20 秒；6.12.58 / 6.12.81 都可用（13.6 与 13.12 实测通过）"
+    ),
+    T98260(
+        "c98260", "98260 · 备用",
+        "定时器 UAF，30–90 秒；只在 6.12.58 上可用（13.6），6.12.81 上不要选"
+    );
 
     companion object {
         fun of(id: String?): ChainKind =
@@ -41,7 +51,10 @@ object ChainPref {
         ctx.getSharedPreferences(SP, Context.MODE_PRIVATE).edit().putString(KEY, v).apply()
     }
 
-    /** 按偏好排出尝试顺序：默认先 99491（快且稳），不成再退 98260 */
+    /**
+     * 按偏好排出尝试顺序。
+     * 自动：主链（99491，快且稳）→ 备用（98260）
+     */
     fun order(pref: String): List<ChainKind> = when (pref) {
         ChainKind.W61.id -> listOf(ChainKind.W61)
         ChainKind.T98260.id -> listOf(ChainKind.T98260)
@@ -307,11 +320,19 @@ object Runner {
 
                 onProgress(Progress(Stage.PREFLIGHT, "检查内核 …"))
                 say("[step 2/8] 检查内核版本")
-                if (!Device.kernelMatches()) {
-                    reason = "内核不匹配：本 App 只服务 X300 / " + Device.EXPECT_KERNEL + "（不用重启）"
+                val profile = KernelCompat.detect()
+                say("[pre] 内核 " + profile.raw)
+                val kb = profile.build
+                if (kb == null) {
+                    LogBus.debug("[pre] 已知构建：" + KernelCompat.knownList())
+                    reason = "这个内核没有对应载荷：" + profile.raw +
+                        " —— 不是写死校验，是表里确实没有这一条。" +
+                        "内核载荷按构建定死常量，硬跑会打崩内核，所以停在这（不用重启）"
                     throw IllegalStateException(reason)
                 }
-                say("[pre] 内核匹配 ✓")
+                say("[pre] 命中 " + kb.name + " → 载荷 " + kb.asset)
+                say("[pre] " + kb.note)
+                say("[pre] KMI = " + profile.kmi)
 
                 say("[step 3/8] 检查当前状态")
                 if (channel.exec("su -c id", 20).out.contains("uid=0")) {
@@ -337,7 +358,15 @@ object Runner {
                 }
 
                 // ---------- 跑漏洞链 ----------
-                val plan = ChainPref.order(pref)
+                val wanted = ChainPref.order(pref)
+                val plan = wanted.filter { KernelCompat.supports(profile, it) }
+                wanted.filterNot { KernelCompat.supports(profile, it) }.forEach {
+                    LogBus.debug("[chain] " + it.label + " 跳过：" + KernelCompat.whyNot(profile, it))
+                }
+                if (plan.isEmpty()) {
+                    reason = "这个内核（" + kb.name + "）上一条能用的链都没有"
+                    throw IllegalStateException(reason)
+                }
                 say("[step 5/8] 运行漏洞链（计划 " + plan.size + " 条：" +
                     plan.joinToString(" → ") { it.label } + "）")
                 var moduleLive = false
@@ -353,8 +382,8 @@ object Runner {
                     }
                     val r = try {
                         when (kind) {
-                            ChainKind.W61 -> Chain99491.run(ctx, channel, beat)
-                            ChainKind.T98260 -> Chain98260.run(ctx, channel, beat)
+                            ChainKind.W61 -> Chain99491.run(ctx, channel, beat, profile)
+                            ChainKind.T98260 -> Chain98260.run(ctx, channel, beat, profile)
                         }
                     } catch (t: Throwable) {
                         LogBus.err("[" + kind.id + "] 异常：" + (t.message ?: t.javaClass.simpleName))
@@ -374,6 +403,7 @@ object Runner {
                     throw IllegalStateException(reason)
                 }
                 say("[chain] 内核模块已就位 ✓")
+                say("[chain] 本次用的链：" + usedChain.label)
 
                 // ---------- 收尾 ----------
                 if (!postInstall(ctx, channel, usedChain, onProgress)) {
@@ -383,6 +413,11 @@ object Runner {
                         "模块已加载但 su 没起来：先在 Nova 里确认管理器状态，再重启手机重试"
                     throw IllegalStateException(reason)
                 }
+                // 记下"这次是谁干的"：写进配置，再让 root 在 App 私有目录留个时间戳
+                RootState.markChain(ctx, usedChain.label)
+                RootState.writeStamp(ctx, channel, usedChain.label)
+                say("[chain] 已记录：" + usedChain.label)
+
                 onProgress(Progress(Stage.DONE, "完成，Nova 已拉起"))
                 ok = true
                 reason = "成功"

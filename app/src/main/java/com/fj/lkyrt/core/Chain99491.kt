@@ -22,15 +22,16 @@ object Chain99491 {
 
     private const val TIMEOUT_SEC = 200
 
-    fun readBin(ctx: Context): ByteArray =
-        ctx.assets.open("exp61258").use { it.readBytes() }
+    /** 按内核选载荷；asset 由 [KernelCompat] 给出 */
+    fun readBin(ctx: Context, asset: String = "exp61258"): ByteArray =
+        ctx.assets.open(asset).use { it.readBytes() }
 
     /** 复位：杀掉可能残留的实例，清掉 trace 实例 */
     private fun reset(ch: ShellChannel) {
         ch.exec(
             "killall -9 " + BIN_NAME + " 2>/dev/null; " +
                 "killall -9 shark_g7dd 2>/dev/null; " +
-                "killall -9 exp61258 2>/dev/null; " +
+                "killall -9 exp61258 exp653286 exp61258_gdf8 2>/dev/null; " +
                 "rm -rf /sys/kernel/tracing/instances/rd 2>/dev/null; true",
             20
         )
@@ -42,7 +43,8 @@ object Chain99491 {
     fun run(
         ctx: Context,
         ch: ShellChannel,
-        beat: (String) -> Unit
+        beat: (String) -> Unit,
+        profile: KernelCompat.Profile
     ): Boolean {
         // ---- 0. 已有模块就直接算成 ----
         if (ch.exec("grep -q '^kernelsu ' /proc/modules 2>/dev/null && echo LIVE", 15)
@@ -66,18 +68,19 @@ object Chain99491 {
             return false
         }
 
-        // ---- 2. 推载荷 ----
-        val bin = readBin(ctx)
+        // ---- 2. 推载荷（按内核选）----
+        val asset = profile.build?.asset ?: "exp61258"
+        val bin = readBin(ctx, asset)
         if (!Pusher.push(ch, BIN_PATH, bin)) {
             LogBus.err("[w61] 载荷推送失败（通道不稳，重点一次即可，不用重启）")
             return false
         }
         ch.exec("chmod 755 " + shQuote(BIN_PATH), 20)
-        LogBus.log("[w61] 载荷就位 " + bin.size + "B")
+        LogBus.log("[w61] 载荷就位 " + asset + " " + bin.size + "B")
 
         // ---- 3. 预置 ko 与 ksud ----
         val koCmd = "cd " + Device.TMP + " && " + Device.KSUD_PATH +
-            " debug extract-binary " + Device.KMI + "_kernelsu.ko " + KO_PATH +
+            " debug extract-binary " + profile.kmi + "_kernelsu.ko " + KO_PATH +
             " >/dev/null 2>&1; wc -c < " + KO_PATH + " 2>/dev/null"
         val koSize = ch.exec(koCmd, 90).out.trim().lineSequence()
             .lastOrNull { it.trim().isNotEmpty() }?.trim()?.toLongOrNull() ?: -1L
@@ -101,7 +104,7 @@ object Chain99491 {
         ch.exec(": > " + shQuote(mark), 10)
         val launch = "cd " + Device.TMP + " && rm -f " + RUN_LOG + " && " +
             "PYB110_KSUD=" + shQuote(KSUD_STAGE) + " " +
-            "PYB110_KMI=" + Device.KMI + " " +
+            "PYB110_KMI=" + profile.kmi + " " +
             "PYB110_MANAGER=" + Device.NOVA_PKG + " " +
             "setsid ./" + BIN_NAME + " run > " + RUN_LOG + " 2>&1 < /dev/null & echo LAUNCHED"
         val lr = ch.exec(launch, 30)

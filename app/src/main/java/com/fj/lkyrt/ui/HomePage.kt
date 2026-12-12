@@ -33,6 +33,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -51,10 +52,12 @@ import com.fj.lkyrt.core.Channels
 import com.fj.lkyrt.core.Cleaner
 import com.fj.lkyrt.core.Device
 import com.fj.lkyrt.core.HistoryStore
+import com.fj.lkyrt.core.KernelCompat
 import com.fj.lkyrt.core.LogBus
 import com.fj.lkyrt.core.NovaInstaller
 import com.fj.lkyrt.core.NovaState
 import com.fj.lkyrt.core.Progress
+import com.fj.lkyrt.core.RootState
 import com.fj.lkyrt.core.Runner
 import com.fj.lkyrt.core.ShizukuShell
 import com.fj.lkyrt.core.Stage
@@ -101,6 +104,9 @@ fun HomePage(goLog: () -> Unit = {}) {
     var running by remember { mutableStateOf(false) }
     var showClean by remember { mutableStateOf(false) }
     var chainPref by remember { mutableStateOf(ChainPref.AUTO) }
+    var lastChain by remember { mutableStateOf<String?>(null) }
+    var sessionChain by remember { mutableStateOf<String?>(null) }
+    var stampChain by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -120,8 +126,12 @@ fun HomePage(goLog: () -> Unit = {}) {
             channel = chObj?.label ?: "无可用通道"
             hint = Channels.hint(ctx)
             if (rootText != "已提权") {
-                if (tick % 5 == 0) rootText = if (com.fj.lkyrt.core.RootState.check(chObj)) "已提权" else "未提权"
+                val st = RootState.probe(ctx, chObj)
+                rootText = RootState.text(st)
             }
+            lastChain = RootState.lastChain(ctx)
+            sessionChain = RootState.sessionChain
+            stampChain = RootState.stampChain(ctx)
             pref = Channels.pref(ctx)
             shReady = ApkGate.state(ctx, Bundled.SHIZUKU) == AppState.OK
             stReady = ApkGate.state(ctx, Bundled.STELLAR) == AppState.OK
@@ -188,28 +198,64 @@ fun HomePage(goLog: () -> Unit = {}) {
 
                 Spacer(Modifier.height(18.dp))
                 Text("漏洞链", fontSize = 13.sp)
+                Spacer(Modifier.height(2.dp))
+                Text("不知道选哪个就选「自动」，软件按内核自己挑", fontSize = 11.sp, color = T.sub)
                 Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    ChainChip("自动", chainPref == ChainPref.AUTO, Modifier.weight(1f)) {
-                        chainPref = ChainPref.AUTO
-                        ChainPref.set(ctx, ChainPref.AUTO)
-                    }
-                    ChainChip("99491 · 主链", chainPref == ChainKind.W61.id, Modifier.weight(1f)) {
-                        chainPref = ChainKind.W61.id
-                        ChainPref.set(ctx, ChainKind.W61.id)
-                    }
-                    ChainChip("98260 · 备用", chainPref == ChainKind.T98260.id, Modifier.weight(1f)) {
-                        chainPref = ChainKind.T98260.id
-                        ChainPref.set(ctx, ChainKind.T98260.id)
-                    }
+                ChainRow(
+                    "自动（推荐）",
+                    "按当前内核自动挑一条能用的，不行再换下一条",
+                    chainPref == ChainPref.AUTO
+                ) {
+                    chainPref = ChainPref.AUTO
+                    ChainPref.set(ctx, ChainPref.AUTO)
                 }
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    if (chainPref == ChainPref.AUTO) "先跑 99491（8-20 秒），不成自动换 98260（30-90 秒）"
-                    else if (chainPref == ChainKind.W61.id) ChainKind.W61.note
-                    else ChainKind.T98260.note,
-                    fontSize = 11.sp, color = T.sub
-                )
+                ChainRow(
+                    ChainKind.W61.label, ChainKind.W61.note,
+                    chainPref == ChainKind.W61.id
+                ) {
+                    chainPref = ChainKind.W61.id
+                    ChainPref.set(ctx, ChainKind.W61.id)
+                }
+                ChainRow(
+                    ChainKind.T98260.label, ChainKind.T98260.note,
+                    chainPref == ChainKind.T98260.id
+                ) {
+                    chainPref = ChainKind.T98260.id
+                    ChainPref.set(ctx, ChainKind.T98260.id)
+                }
+                Spacer(Modifier.height(18.dp))
+                Text("哪条漏洞在哪个内核能用", fontSize = 13.sp)
+                Spacer(Modifier.height(2.dp))
+                Text("表里没有的内核一律不跑；当前内核已标「当前」", fontSize = 11.sp, color = T.sub)
+                Spacer(Modifier.height(8.dp))
+                val avail = remember(kernel) { KernelCompat.availability(KernelCompat.detect(kernel)) }
+                avail.forEach { a ->
+                    Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                a.name, fontSize = 13.sp,
+                                fontWeight = if (a.current) FontWeight.SemiBold else FontWeight.Normal
+                            )
+                            if (a.current) {
+                                Spacer(Modifier.width(6.dp))
+                                Text("当前", fontSize = 10.sp, color = T.ok)
+                            }
+                        }
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "系统 " + a.system + " · 内核 " + a.ver + " · " + a.hash,
+                            fontSize = 11.sp, color = T.sub
+                        )
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            "99491 " + (if (a.w61) "可用" else "不可用") +
+                                "　·　98260 " + (if (a.t98260) "可用" else "不可用"),
+                            fontSize = 11.sp,
+                            color = if (a.w61 || a.t98260) T.ok else T.sub
+                        )
+                    }
+                    HDivider()
+                }
 
                 Spacer(Modifier.height(18.dp))
                 BigButton(if (running) "执行中，请稍等" else "开始提权", running || stage == Stage.DONE && false) {
@@ -266,9 +312,9 @@ fun HomePage(goLog: () -> Unit = {}) {
             Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Metric("内核", if (kernel.length > 18) kernel.take(18) + "…" else kernel, Modifier.weight(1f))
+            Metric("内核", kernel.substringBefore("-"), Modifier.weight(1f))
             Metric("通道", channel, Modifier.weight(1f))
-            Metric("root", if (rootText == "已提权") "已提权" else "未提权", Modifier.weight(1f))
+            Metric("root", rootText, Modifier.weight(1f))
         }
 
         // ===== 通道与管理器设置 =====
@@ -328,7 +374,21 @@ fun HomePage(goLog: () -> Unit = {}) {
         // ===== 明细 =====
         XCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 14.dp)) {
             Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
-                Row2("漏洞链", if (chainPref == ChainPref.AUTO) "自动（99491 → 98260）" else ChainKind.of(chainPref).label)
+                Row2("漏洞链", if (chainPref == ChainPref.AUTO) "自动（按内核挑）" else ChainKind.of(chainPref).label)
+                HDivider()
+                Row2("本次 root", sessionChain ?: "本次未进行提权")
+                HDivider()
+                Row2("上次 root", lastChain ?: stampChain ?: "还没有记录")
+                HDivider()
+                Row2(
+                    "root 判定",
+                    when {
+                        channel != "无可用通道" ->
+                            if (rootText == "已提权") "通道实检 · su 可用" else "通道实检 · su 失败"
+                        rootText == "已提权" -> "时间戳 · 未重启，root 还在"
+                        else -> "无通道，检测不了"
+                    }
+                )
                 HDivider()
                 Row2("管理器", novaLabel)
                 HDivider()
@@ -341,7 +401,7 @@ fun HomePage(goLog: () -> Unit = {}) {
                 Row2(
                     "上一次",
                     if (last == null) "还没有记录"
-                    else (if (last.ok) "成功" else "失败") + " · " + last.reason.take(28)
+                    else (if (last.ok) "成功" else "失败 · " + last.reason.take(26))
                 )
             }
         }
@@ -402,8 +462,10 @@ fun HomePage(goLog: () -> Unit = {}) {
             Column(Modifier.padding(20.dp)) {
                 Text("说明", fontSize = 15.sp)
                 Spacer(Modifier.height(8.dp))
-                Text("· 只支持 vivo X300（内核 6.12.58-g7dd0640b94c9）", fontSize = 12.sp, color = T.sub)
-                Text("· 两条漏洞链：CVE-2026-99491（主，8-20 秒）/ CVE-2026-98260（备，30-90 秒）", fontSize = 12.sp, color = T.sub)
+                Text("· 自动识别内核：内核是哪一个，就用哪一套载荷，不写死", fontSize = 12.sp, color = T.sub)
+                Text("· 已适配：" + KernelCompat.BUILDS.joinToString("、") { it.ver + "(" + it.hash.take(12) + ")" }, fontSize = 12.sp, color = T.sub)
+                Text("· 两条链：99491（主，8–20 秒；6.12.58 / 6.12.81 都可用）/ 98260（备，仅 6.12.58）", fontSize = 12.sp, color = T.sub)
+                Text("· 内核不在表里就直接停，不会硬跑打崩系统", fontSize = 12.sp, color = T.sub)
                 Text("· 管理器只用 SukiSU Nova，su 由 ksud install 落地", fontSize = 12.sp, color = T.sub)
                 Text("· 临时 root：重启后失效，不写入任何分区", fontSize = 12.sp, color = T.sub)
                 Text("· 开机 90 秒内不执行；崩了就是重启，不是砖", fontSize = 12.sp, color = T.sub)
@@ -485,24 +547,44 @@ private fun StatusRing(pct: Float, stage: Stage, running: Boolean) {
     }
 }
 
-/** 选链的小胶囊 */
+/** 选链的一行：标题 + 说明 + 选中标记 */
 @Composable
-private fun ChainChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(50)
+private fun ChainRow(title: String, sub: String, selected: Boolean, onClick: () -> Unit) {
     Box(
-        modifier
-            .clip(shape)
-            .background(if (selected) T.primary else Color(0xFFF1F4F7))
+        Modifier
+            .fillMaxWidth()
+            .padding(vertical = 3.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(if (selected) T.primary.copy(alpha = 0.10f) else Color(0xFFF7F9FB))
+            .border(
+                1.dp,
+                if (selected) T.primary else T.line,
+                RoundedCornerShape(12.dp)
+            )
             .clickable { onClick() }
-            .padding(vertical = 10.dp),
-        contentAlignment = Alignment.Center
+            .padding(horizontal = 14.dp, vertical = 11.dp)
     ) {
-        Text(
-            text,
-            fontSize = 12.sp,
-            color = if (selected) Color.White else T.text,
-            textAlign = TextAlign.Center
-        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    title,
+                    fontSize = 14.sp,
+                    color = if (selected) T.primary else T.text
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(sub, fontSize = 11.sp, color = T.sub)
+            }
+            Spacer(Modifier.width(10.dp))
+            Box(
+                Modifier
+                    .size(18.dp)
+                    .clip(CircleShape)
+                    .background(if (selected) T.primary else Color(0xFFE3E8ED)),
+                contentAlignment = Alignment.Center
+            ) {
+                if (selected) Text("✓", fontSize = 11.sp, color = Color.White)
+            }
+        }
     }
 }
 

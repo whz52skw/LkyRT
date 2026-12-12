@@ -29,8 +29,17 @@ object Chain98260 {
     fun run(
         ctx: Context,
         ch: ShellChannel,
-        beat: (String) -> Unit
+        beat: (String) -> Unit,
+        profile: KernelCompat.Profile
     ): Boolean {
+        // 这个引擎是按 6.12.58 编的，常量跟着构建走，换内核不能硬跑
+        if (profile.build?.ver != "6.12.58") {
+            LogBus.err(
+                "[98260] 跳过：这个引擎按 6.12.58 编的，当前内核是 " +
+                    (profile.build?.ver ?: profile.raw) + "，常量对不上"
+            )
+            return false
+        }
         if (ch.exec("grep -q '^kernelsu ' /proc/modules 2>/dev/null && echo LIVE", 15)
                 .out.contains("LIVE")
         ) {
@@ -49,7 +58,7 @@ object Chain98260 {
         val env = "export X3P_FILES_DIR=/data/local/tmp " +
             "X3P_KSUD=" + Device.KSUD_PATH + " " +
             "X3P_MANAGER_PKG=" + Device.NOVA_PKG + " " +
-            "X3P_KMI=" + Device.KMI + " " +
+            "X3P_KMI=" + profile.kmi + " " +
             "X3P_MODNAME=kernelsu"
         val launch = "cd /data/local/tmp && rm -f " + Device.RUN_LOG + " && " + env + " && " +
             "setsid ./" + Device.ENGINE_NAME + " --auto > " + Device.RUN_LOG +

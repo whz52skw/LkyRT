@@ -68,10 +68,10 @@ fun SettingsPage() {
         // 关于
         XCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
             Column(Modifier.padding(20.dp)) {
-                Text("LkyRT 1.0.0", fontSize = 22.sp)
+                Text("LkyRT 1.4.1", fontSize = 22.sp)
                 Spacer(Modifier.height(8.dp))
-                Text("临时 root 工具 · CVE-2026-98260", fontSize = 13.sp, color = T.sub)
-                Text("仅支持 vivo X300 (PD2509) · 内核 6.12.58-g7dd0640b94c9", fontSize = 13.sp, color = T.sub)
+                Text("临时 root 工具 · CVE-2026-99491 / 98260", fontSize = 13.sp, color = T.sub)
+                Text("自动匹配内核 · 载荷按内核切换，不写死", fontSize = 13.sp, color = T.sub)
                 Text("管理器仅支持 SukiSU Nova", fontSize = 13.sp, color = T.sub)
                 Text("重启后失效，不写入任何分区", fontSize = 13.sp, color = T.sub)
                 Spacer(Modifier.height(10.dp))
